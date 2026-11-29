@@ -1,6 +1,22 @@
-# Acceptance evidence — updated 2026-11-28
+# Acceptance evidence — updated 2026-11-29
 
-Project MoonSTN / JingLan0v0/stn, published 0.2.35.
+Project MoonSTN / JingLan0v0/stn, published 0.2.36.
+
+## Mooncakes 0.2.36 publication — 2026-11-29
+
+Compare the planning root rule ID sequence before compiling and reuse generated dependency IDs. Edited rule IDs use input-order validation.
+Source b6dac4992b894f6e031f24c9f72d4cde4703fe4d passed Windows and Ubuntu
+[CI run 46270636072](https://github.com/JingLan0v0/MoonSTN/actions/runs/46270636072).
+The checkout, clean extraction and public archive passed 48 unit tests,
+4,096 numeric networks and 1,794 planning cases per build mode.
+PowerShell smoke passed and generated interfaces matched 0.2.35.
+
+Preflight returned 202 and publication returned 200. The registry recorded
+2026-11-29 22:05:05 Asia/Shanghai. The checked and public ZIP share SHA-256
+dc19f27002411da591a0a4f4c3d22e1b2ce5cd878319837b70577e1984c5f689.
+An empty-cache installation matched all 155 files and passed
+five checks per mode.
+[Release receipts](publication-0.2.36.json)
 
 ## Planning root rule ID validation — 2026-11-29
 

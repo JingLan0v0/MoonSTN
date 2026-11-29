@@ -9,6 +9,7 @@ We timed rule ID format validation, string hashing and hash-set insertion
 separately. The standard maximum model checks 816,000 IDs per process.
 The compiler checks standard IDs by position and falls back to input-order validation for edited IDs.
 [Measurements](optimization-0.2.36.json)
+[Release receipts](publication-0.2.36.json)
 
 ## Planning root rule compilation — 2026-11-28
 

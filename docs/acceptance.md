@@ -2,6 +2,56 @@
 
 Project MoonSTN / JingLan0v0/stn, published 0.2.35.
 
+## Planning root rule ID validation — 2026-11-29
+
+The release JS probe timed rule ID validation and duplicate detection
+together and then split format, hash and insertion timing. Per-process
+estimates subtract the corresponding timer-only control and include warmups.
+The combined timing comes from a separate process.
+
+| Workload | ID checks | UTF-16 units | Combined ms | Format ms | Hash ms | Insertion ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| maintenance | 36,000 | 312,000 | 4.8 | 0.7 | 3.5 | 1.1 |
+| independent | 432,000 | 3,996,000 | 26.9 | 7.6 | 11.4 | 7.3 |
+| max-root | 816,000 | 8,544,000 | 51.5 | 13.0 | 17.8 | 8.3 |
+| max-model | 816,000 | 8,544,000 | 55.3 | 15.3 | 19.3 | 8.9 |
+| prefix-root | 2,736,000 | 34,764,000 | 200.8 | 61.0 | 81.3 | 43.2 |
+| zero-origin | 144,000 | 804,000 | 8.7 | 1.9 | 3.4 | 2.2 |
+
+The candidate compares the current rule IDs with the standard generated
+sequence. A full match proves both valid syntax and uniqueness. Any
+mismatch uses the same input-order checks as 0.2.35. Name, endpoint
+and bound checks still run. Dependency construction reuses generated IDs.
+
+| Paired workload | Baseline first | Candidate first | Same binary |
+| --- | ---: | ---: | ---: |
+| Maintenance library | −13.3% | −11.5% | −2.5% |
+| Independent library | −33.8% | −39.6% | −5.7% |
+| Maximum root-only library | −38.5% | −40.7% | +0.8% |
+| Maximum contended library | −2.1% | −3.6% | −0.2% |
+| Edited root with 320 extra rules | +2.3% | −1.0% | −0.5% |
+| Edited zero-origin library | −1.5% | +1.1% | +1.3% |
+| Tight-window library | +3.1% | −1.0% | −1.5% |
+| Maintenance CLI | −7.6% | −3.8% | −1.0% |
+| Maximum root-only CLI | −0.4% | −0.4% | +4.3% |
+| Maximum contended CLI | +0.8% | +0.3% | −0.9% |
+| Root work-limit CLI | +7.5% | +0.0% | +0.6% |
+
+Negative latency changes indicate faster execution. All eight planning
+CLI workloads matched byte for byte, including the exact node and work
+budgets and the one-unit-short cases. The six numeric CLI workloads and
+their additional low-budget comparisons returned the same results.
+
+The maximum root-only and independent library calls sped up in both orders.
+Maintenance CLI latency fell in both orders. Maximum root-only CLI latency
+was within the same-binary variation. The edited-root and tight-window
+library results changed direction across the two orders.
+
+The sequence check is included in 0.2.36. The edited-ID regression
+covers same-length replacements, an appended duplicate, 64/65-character
+IDs, non-ASCII input, earlier errors and exact-budget recovery.
+[Raw comparison samples](optimization-0.2.36.json)
+
 ## Mooncakes 0.2.35 publication — 2026-11-28
 
 Build the timepoint index with one insertion per valid name and resolve endpoints directly in the shared rule compiler.

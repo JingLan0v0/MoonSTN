@@ -79,6 +79,15 @@ fn point(suffix : String, finish : Bool) -> String {
 const MAX_PLANNING_TASKS = 24
 
 ///|
+const MAX_PLANNING_DEPENDENCIES = 64
+
+///|
+let dependency_rule_ids : Array[String] = Array::makei(
+  MAX_PLANNING_DEPENDENCIES,
+  i => "dependency" + i.to_string(),
+)
+
+///|
 priv struct TaskRuleNames {
   start : String
   finish : String
@@ -106,7 +115,7 @@ pub fn planning_problem(
 ) -> PlanningProblem raise StnError {
   if tasks.length() < 1 ||
     tasks.length() > MAX_PLANNING_TASKS ||
-    dependencies.length() > 64 {
+    dependencies.length() > MAX_PLANNING_DEPENDENCIES {
     raise StnError(
       "limit_exceeded", "require 1..24 tasks and at most 64 dependencies",
     )
@@ -180,7 +189,7 @@ pub fn planning_problem(
       raise StnError("invalid_input", "invalid maximum lag")
     }
     rules.push({
-      id: "dependency" + i.to_string(),
+      id: dependency_rule_ids[i],
       from: names[2 * a + (if d.kind == "FS" || d.kind == "FF" { 2 } else { 1 })],
       to: names[2 * b + (if d.kind == "FF" || d.kind == "SF" { 2 } else { 1 })],
       lower: Some(d.min_lag),
@@ -344,6 +353,32 @@ fn first_linked_conflict(
 }
 
 ///|
+// Compare the current IDs. The public rules array may have been edited.
+fn has_standard_rule_ids(p : PlanningProblem) -> Bool {
+  let task_count = p.tasks.length()
+  let dependency_count = p.dependencies.length()
+  if task_count > MAX_PLANNING_TASKS ||
+    dependency_count > MAX_PLANNING_DEPENDENCIES ||
+    p.rules.length() != 3 * task_count + dependency_count {
+    return false
+  }
+  for i = 0; i < task_count; i = i + 1 {
+    let names = task_rule_names[i]
+    if p.rules[3 * i].id != names.duration ||
+      p.rules[3 * i + 1].id != names.release ||
+      p.rules[3 * i + 2].id != names.deadline {
+      return false
+    }
+  }
+  for i = 0; i < dependency_count; i = i + 1 {
+    if p.rules[3 * task_count + i].id != dependency_rule_ids[i] {
+      return false
+    }
+  }
+  true
+}
+
+///|
 /// Bounded disjunctive search. Budget exhaustion raises, never returns Unschedulable.
 pub fn plan(
   p : PlanningProblem,
@@ -363,6 +398,7 @@ pub fn plan(
       target,
       bound: bound.to_double(),
     },
+    rule_ids_validated=has_standard_rule_ids(p),
   )
   let n = p.names.length()
   let mut resource_links : Array[Int32]? = None

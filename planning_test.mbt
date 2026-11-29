@@ -859,3 +859,65 @@ test "planning root validation keeps edited endpoint and bound precedence" {
   }
   assert_true(@stn.verify_plan(p, schedule))
 }
+
+///|
+test "planning revalidates edited rule IDs in input order" {
+  let p = @stn.planning_problem(
+    [task("a", 1, 4, None), task("b", 1, 4, None)],
+    [{ before: "a", after: "b", kind: "FS", min_lag: 0, max_lag: None, }],
+  )
+  guard @stn.plan(p) is @stn.Planned(expected, stats) else {
+    fail("expected the standard model to plan")
+  }
+  let last = p.rules.length() - 1
+  let dependency = p.rules[last]
+  let first = p.rules[0]
+  let valid_id = "A._-" + "z".repeat(60)
+  for id in ["", "dependency0\u{e9}", valid_id + "z", first.id] {
+    p.rules[last] = { ..dependency, id, from: "missing", }
+    let actual = try {
+      @stn.plan(p, max_work=1) |> ignore
+      None
+    } catch {
+      @stn.StnError(code, message) => Some((code, message))
+    }
+    assert_eq(
+      actual,
+      Some(("invalid_input", "invalid or duplicate constraint id")),
+    )
+  }
+  p.rules[0] = { ..first, from: "earlier", }
+  let first_error = try {
+    @stn.plan(p, max_work=1) |> ignore
+    None
+  } catch {
+    @stn.StnError(code, message) => Some((code, message))
+  }
+  assert_eq(first_error, Some(("invalid_input", "unknown timepoint: earlier")))
+  p.rules[0] = first
+  p.rules[last] = { ..dependency, id: valid_id, }
+  guard @stn.plan(p, max_work=stats.charged_work)
+    is @stn.Planned(edited, edited_stats) else {
+    fail("expected a plan with a valid replacement ID")
+  }
+  assert_eq((edited, edited_stats), (expected, stats))
+  assert_true(@stn.verify_plan(p, edited))
+  p.rules[last] = dependency
+  p.rules.push({ ..first, from: "missing", })
+  let appended = try {
+    @stn.plan(p, max_work=1) |> ignore
+    None
+  } catch {
+    @stn.StnError(code, message) => Some((code, message))
+  }
+  assert_eq(
+    appended,
+    Some(("invalid_input", "invalid or duplicate constraint id")),
+  )
+  ignore(p.rules.pop())
+  guard @stn.plan(p, max_work=stats.charged_work)
+    is @stn.Planned(restored, restored_stats) else {
+    fail("expected the restored model to plan")
+  }
+  assert_eq((restored, restored_stats), (expected, stats))
+}

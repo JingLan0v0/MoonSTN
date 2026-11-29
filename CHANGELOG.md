@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.36 — 2026-11-29
+
+- Check standard planning rule IDs by position to reduce format scanning and hashing.
+- Reuse generated dependency IDs and validate edited rules in input order.
+- Cover duplicate IDs, invalid characters, length boundaries and edited model reuse.
+
 ## 0.2.35 — 2026-11-28
 
 - Build the name index with one insertion per valid name, then check uniqueness.

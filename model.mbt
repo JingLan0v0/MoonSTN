@@ -136,6 +136,7 @@ fn[E] compile_edges(
   names : Array[String],
   constraints : Array[Constraint],
   make_edge : (String, Int32, Int32, Int32, String) -> E,
+  rule_ids_validated~ : Bool = false,
 ) -> (Map[String, Int32], Array[E]) raise StnError {
   if names.length() == 0 || names.length() > 64 || constraints.length() > 512 {
     raise StnError(
@@ -153,13 +154,14 @@ fn[E] compile_edges(
   if index.length() != names.length() {
     raise StnError("invalid_input", "invalid or duplicate timepoint name")
   }
-  let ids : @hashset.HashSet[String] = HashSet(
-    [],
-    capacity=(constraints.length() * 2).max(8),
-  )
+  let ids : @hashset.HashSet[String]? = if rule_ids_validated {
+    None
+  } else {
+    Some(@hashset.HashSet([], capacity=(constraints.length() * 2).max(8)))
+  }
   let edges : Array[E] = []
   for c in constraints {
-    if !valid_name(c.id) || !ids.add_and_check(c.id) {
+    if ids is Some(seen) && (!valid_name(c.id) || !seen.add_and_check(c.id)) {
       raise StnError("invalid_input", "invalid or duplicate constraint id")
     }
     guard index.get(c.from) is Some(from) else {
@@ -221,7 +223,7 @@ fn Solution::bounds_at(
 
 ///|
 pub fn version() -> String {
-  "0.2.35"
+  "0.2.36"
 }
 
 ///|

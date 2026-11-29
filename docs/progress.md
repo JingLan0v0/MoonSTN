@@ -1,7 +1,14 @@
 # Continue MoonSTN optimization
 
 The [optimization roadmap](optimization-roadmap.md) records the next measurement
-and its acceptance criteria. Next, split the cost of rule-ID validation and hashing at the planning root.
+and its acceptance criteria. Next, measure allocation and growth of the root arc array.
+
+## Planning root rule ID validation — 2026-11-29
+
+We timed rule ID format validation, string hashing and hash-set insertion
+separately. The standard maximum model checks 816,000 IDs per process.
+The compiler checks standard IDs by position and falls back to input-order validation for edited IDs.
+[Measurements](optimization-0.2.36.json)
 
 ## Planning root rule compilation — 2026-11-28
 

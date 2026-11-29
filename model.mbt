@@ -159,7 +159,15 @@ fn[E] compile_edges(
   } else {
     Some(@hashset.HashSet([], capacity=(constraints.length() * 2).max(8)))
   }
-  let edges : Array[E] = []
+  // Each rule can emit at most two arcs. Only the populated prefix is returned.
+  // Small rule lists keep the existing append path.
+  let preallocate = constraints.length() >= 128
+  let edges : Array[E] = if preallocate {
+    Array::unsafe_make_uninit(constraints.length() * 2)
+  } else {
+    []
+  }
+  let mut written = 0
   for c in constraints {
     if ids is Some(seen) && (!valid_name(c.id) || !seen.add_and_check(c.id)) {
       raise StnError("invalid_input", "invalid or duplicate constraint id")
@@ -181,11 +189,26 @@ fn[E] compile_edges(
     }
     // Reversed intervals are legitimate inconsistent constraints, not syntax errors.
     if c.upper is Some(v) {
-      edges.push(make_edge(c.id, from, to, v, "upper"))
+      let edge = make_edge(c.id, from, to, v, "upper")
+      if preallocate {
+        edges[written] = edge
+        written += 1
+      } else {
+        edges.push(edge)
+      }
     }
     if c.lower is Some(v) {
-      edges.push(make_edge(c.id, to, from, -v, "lower"))
+      let edge = make_edge(c.id, to, from, -v, "lower")
+      if preallocate {
+        edges[written] = edge
+        written += 1
+      } else {
+        edges.push(edge)
+      }
     }
+  }
+  if preallocate {
+    edges.truncate(written)
   }
   (index, edges)
 }
@@ -223,7 +246,7 @@ fn Solution::bounds_at(
 
 ///|
 pub fn version() -> String {
-  "0.2.36"
+  "0.2.37"
 }
 
 ///|

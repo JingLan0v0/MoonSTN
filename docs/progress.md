@@ -1,7 +1,14 @@
 # Continue MoonSTN optimization
 
 The [optimization roadmap](optimization-roadmap.md) records the next measurement
-and its acceptance criteria. Next, measure allocation and growth of the root arc array.
+and its acceptance criteria. Next, measure repeated endpoint lookups during root compilation.
+
+## Planning root arc storage — 2026-11-29
+
+The standard 224-arc root reached five nonempty backing stores on the pinned Node build.
+We compared explicit capacity, exact arc counts, and a size threshold.
+The selected trial preallocates at 128 rules and above.
+[Measurements](optimization-0.2.37.json)
 
 ## Planning root rule ID validation — 2026-11-29
 

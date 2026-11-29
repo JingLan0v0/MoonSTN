@@ -2,6 +2,54 @@
 
 Project MoonSTN / JingLan0v0/stn, published 0.2.36.
 
+## Planning root arc storage — 2026-11-29
+
+The baseline emits upper then lower arcs in input order into a native JS
+array. The MoonBit JS capacity argument is a no-op. Node backing-store
+sizes were recorded separately from timed runs. The timed phase covers
+arc creation and insertion. Each process includes 6,000 calls with warmups.
+
+| Workload | Arcs per root | Arc writes per process | Nonempty backing allocations per root | Final slots | Emit time in ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| maintenance | 8 | 48,000 | 1 | 17 | 1.3 |
+| independent | 96 | 576,000 | 4 | 140 | 7.2 |
+| max-root | 224 | 1,344,000 | 5 | 227 | 21.6 |
+| mixed-bounds | 192 | 1,152,000 | 5 | 227 | 18.5 |
+| max-model | 224 | 1,344,000 | 5 | 227 | 16.3 |
+| prefix-root | 544 | 3,264,000 | 7 | 554 | 32.5 |
+| zero-origin | 24 | 144,000 | 2 | 43 | 1.7 |
+
+The first trial allocates two slots per rule and trims the unused tail.
+The second counts actual bounds before allocating. The selected trial
+uses the first approach at 128 rules and above and appends for smaller
+roots. All returned slots have been written by the same validation loop.
+
+| Paired workload | Two slots per rule | Exact count | Threshold | Same binary |
+| --- | ---: | ---: | ---: | ---: |
+| Maintenance library | +4.9%, +3.8% | −4.0%, +7.5% | +1.6%, −3.0% | +2.4% |
+| Independent library | +3.8%, +7.4% | −2.5%, +4.6% | −0.7%, +0.3% | −1.0% |
+| Maximum root-only library | −8.3%, −13.3% | −7.4%, −10.1% | −11.3%, −13.2% | −2.4% |
+| Mixed bounds library | −6.5%, +0.2% | −10.0%, −4.2% | −9.4%, −8.3% | +1.8% |
+| Maximum contended library | −2.5%, +0.5% | −0.1%, +1.8% | −1.6%, −1.9% | +0.0% |
+| Edited root with 320 extra rules | −6.8%, −6.9% | −6.4%, −7.5% | −4.8%, −1.0% | −0.7% |
+| One-sided edited zero-origin library | −2.3%, +0.5% | +2.7%, +2.7% | +4.6%, −2.9% | −3.3% |
+| Tight-window library | −2.6%, +1.3% | −1.1%, −2.9% | −1.2%, +1.0% | +0.4% |
+| Maximum root-only CLI | −0.3%, −1.8% | −1.8%, +1.3% | +0.6%, −1.5% | +5.7% |
+| Mixed bounds CLI | +0.4%, +1.7% | −0.6%, −3.0% | −3.6%, +2.0% | +2.7% |
+| Exact-budget CLI | −1.8%, −0.8% | +1.3%, −0.6% | −1.8%, +0.3% | +1.2% |
+
+Paired values use opposite initial process orders, and negative values
+mean lower latency. The threshold trial sped up the standard full root
+and the mixed-bound root in both orders. Whole-process CLI gains were
+smaller and should be read alongside the identical-binary control.
+
+All nine planning CLI workloads matched byte for byte, including exact
+and one-unit-short budgets. Six numeric CLI workloads and their
+additional low-budget comparisons matched. The focused library test
+covers the empty array, mixed arc order, 127/128 and 512 rules, and an
+independently verified negative-cycle certificate at the exact budget.
+[Raw comparison samples](optimization-0.2.37.json)
+
 ## Mooncakes 0.2.36 publication — 2026-11-29
 
 Compare the planning root rule ID sequence before compiling and reuse generated dependency IDs. Edited rule IDs use input-order validation.

@@ -527,3 +527,51 @@ test "large negative potentials preserve the last original cycle edge" {
   assert_eq(cycle, [net.edges[511]])
   assert_true(@stn.verify_conflict(net, cycle))
 }
+
+///|
+test "root compiler preserves mixed-bound arc order and the exact cycle budget" {
+  let empty = @stn.network(["a"], [])
+  assert_eq(empty.edges.length(), 0)
+  let expected : Array[@stn.Edge] = [
+    { id: "ceiling", from: "a", to: "b", bound: 2L, side: "upper", },
+    { id: "floor", from: "b", to: "a", bound: -3L, side: "lower", },
+    { id: "span", from: "b", to: "c", bound: 4L, side: "upper", },
+    { id: "span", from: "c", to: "b", bound: 1L, side: "lower", },
+  ]
+  for extra in [0, 124, 125, 509] {
+    let rules = [
+      edge("ceiling", "a", "b", None, Some(2)),
+      edge("floor", "a", "b", Some(3), None),
+      edge("span", "b", "c", Some(-1), Some(4)),
+    ]
+    for i = 0; i < extra; i = i + 1 {
+      rules.push(edge("neutral" + i.to_string(), "c", "c", None, Some(0)))
+    }
+    let net = @stn.network(["a", "b", "c"], rules)
+    assert_eq(net.edges.length(), expected.length() + extra)
+    for i, arc in expected {
+      assert_eq(net.edges[i], arc)
+    }
+    if extra > 0 {
+      assert_eq(net.edges[net.edges.length() - 1], {
+        id: "neutral" + (extra - 1).to_string(),
+        from: "c",
+        to: "c",
+        bound: 0L,
+        side: "upper",
+      })
+    }
+    let exact = 3 * net.edges.length() + 5
+    let short = try {
+      @stn.solve(net, max_steps=exact - 1) |> ignore
+      None
+    } catch {
+      @stn.StnError(code, _) => Some(code)
+    }
+    assert_eq(short, Some("limit_exceeded"))
+    guard @stn.solve(net, max_steps=exact) is @stn.Inconsistent(cycle) else {
+      fail("expected a negative cycle at the exact budget")
+    }
+    assert_true(@stn.verify_conflict(net, cycle))
+  }
+}

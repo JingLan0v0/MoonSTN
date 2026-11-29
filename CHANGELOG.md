@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.37 — 2026-11-29
+
+- Preallocate the shared root arc array at 128 rules and above.
+- Test mixed bound order, authentic cycle certificates, and exact budgets at the size boundary.
+
 ## 0.2.36 — 2026-11-29
 
 - Check standard planning rule IDs by position to reduce format scanning and hashing.

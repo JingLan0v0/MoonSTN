@@ -1,6 +1,22 @@
-# Acceptance evidence — updated 2026-11-29
+# Acceptance evidence — updated 2026-11-30
 
-Project MoonSTN / JingLan0v0/stn, published 0.2.37.
+Project MoonSTN / JingLan0v0/stn, published 0.2.38.
+
+## Mooncakes 0.2.38 publication — 2026-11-30
+
+Reuse the previous source index and the resolved source index for self rules.
+Source 6e0f35023ea96f201e4dbb12a26701afd4a9c82a passed Windows and Ubuntu
+[CI run 46410635285](https://github.com/JingLan0v0/MoonSTN/actions/runs/46410635285).
+The checkout, clean extraction and public archive passed 50 unit tests,
+4,096 numeric networks and 1,794 planning cases per build mode.
+PowerShell smoke passed and generated interfaces matched 0.2.37.
+
+Preflight returned 202 and publication returned 200. The registry recorded
+2026-11-30 19:38:57 Asia/Shanghai. The checked and public ZIP share SHA-256
+e08d2d94c126d7d65e0b98bf6c5d34b29dc7930bfac1314f2c151a93aa8ebf99.
+An empty-cache installation matched all 159 files and passed
+seven checks per mode.
+[Release receipts](publication-0.2.38.json)
 
 ## Planning root endpoint lookups — 2026-11-30
 

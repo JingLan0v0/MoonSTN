@@ -8,6 +8,7 @@ and its acceptance criteria. Next, separate root bound validation from edge crea
 More than half of the maximum standard workload repeats the previous source.
 Reuse the previous source and resolved self-loop endpoint indices.
 [Measurements](optimization-0.2.38.json)
+[Release receipts](publication-0.2.38.json)
 
 ## Planning root arc storage — 2026-11-29
 

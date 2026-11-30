@@ -1,0 +1,75 @@
+{
+  "version": "0.2.38",
+  "sourceCommit": "6e0f35023ea96f201e4dbb12a26701afd4a9c82a",
+  "baselineVersion": "0.2.37",
+  "baselineCheckout": "34d2c5bc8b792668c93e6a21ea6e4a785e230753",
+  "releaseChanges": "Reuse the previous source index and the resolved source index for self rules.",
+  "verification": {
+    "checkoutCompletedAt": "2026-11-30T11:36:19.428Z",
+    "packageExtractionCompletedAt": "2026-11-30T11:38:27.496Z",
+    "publicArchiveCompletedAt": "2026-11-30T11:41:09.434Z",
+    "modes": [
+      "debug",
+      "release"
+    ],
+    "unitTestsPerMode": 50,
+    "stnOracleCasesPerMode": 4096,
+    "signedClosureBoundsPerMode": 256,
+    "planningOracleCasesPerMode": 1794,
+    "planningBudgetBoundaryModelsPerMode": 2,
+    "baselineComparedForExistingSuites": true,
+    "byteIdenticalPlanningWorkloads": 9,
+    "generatedInterfaces": "unchanged",
+    "releaseCliMatchesReviewedBuildAfterVersionSubstitution": true,
+    "powerShellSmoke": "passed in checkout, extraction and public archive"
+  },
+  "ci": {
+    "run": 46410635285,
+    "ubuntu": {
+      "job": 141820323816,
+      "conclusion": "success"
+    },
+    "windows": {
+      "job": 141820324250,
+      "conclusion": "success"
+    }
+  },
+  "packageFiles": 159,
+  "sha256": "e08d2d94c126d7d65e0b98bf6c5d34b29dc7930bfac1314f2c151a93aa8ebf99",
+  "preflight": "202 Accepted",
+  "publication": "200 OK",
+  "registryCreatedAt": "2026-11-30T11:38:57.511615+00:00",
+  "publicVersionPageStatus": 200,
+  "publicArchiveDownloadStatus": 200,
+  "consumer": {
+    "checkedAt": "2026-11-30T11:39:51.7442864+00:00",
+    "freshCache": true,
+    "credentials": false,
+    "workspaceDependency": false,
+    "modes": [
+      "debug",
+      "release"
+    ],
+    "executablesPerMode": 7,
+    "executables": [
+      "library",
+      "planning",
+      "release_check",
+      "root_validation",
+      "rule_id_validation",
+      "arc_storage",
+      "endpoint_reuse"
+    ],
+    "checks": [
+      "numeric tight bounds and checked conflict",
+      "resource planning backtracking, impossible case and budget recovery",
+      "public version and root-budget batch recovery",
+      "edited endpoints, duplicate names and root validation order",
+      "edited rule ID format, duplicates, precedence and exact budget recovery",
+      "mixed arcs near the allocation threshold and verified exact-budget conflict",
+      "renamed timepoints, missing self endpoints and exact-budget reuse"
+    ],
+    "registryArchiveMatches": true,
+    "installedFilesMatch": true
+  }
+}

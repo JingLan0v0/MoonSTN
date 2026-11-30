@@ -1,6 +1,22 @@
 # Acceptance evidence — updated 2026-11-30
 
-Project MoonSTN / JingLan0v0/stn, published 0.2.38.
+Project MoonSTN / JingLan0v0/stn, published 0.2.39.
+
+## Mooncakes 0.2.39 publication — 2026-11-30
+
+Include the root bounds and arc creation review, signed-bound regression, and the 0.2.38 solver implementation.
+Source 53e4627cb1c0e2692e05164392d85831aea467b6 passed Windows and Ubuntu
+[CI run 46414512671](https://github.com/JingLan0v0/MoonSTN/actions/runs/46414512671).
+The checkout, clean extraction and public archive passed 51 unit tests,
+4,096 numeric networks and 1,794 planning cases per build mode.
+PowerShell smoke passed and generated interfaces matched 0.2.38.
+
+Preflight returned 202 and publication returned 200. The registry recorded
+2026-11-30 20:02:57 Asia/Shanghai. The checked and public ZIP share SHA-256
+c2009f897ffade7128b4633a563b4978a7fa89bc575aa09c47a5f25c793b1c3c.
+An empty-cache installation matched all 161 files and passed
+eight checks per mode.
+[Release receipts](publication-0.2.39.json)
 
 ## Planning root bounds and arc creation — 2026-11-30
 

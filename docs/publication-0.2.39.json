@@ -1,0 +1,78 @@
+{
+  "version": "0.2.39",
+  "packagedMaintenanceCommit": "70cf0f43a216a5b9c73f38eadb8732fec2c58147",
+  "sourceCommit": "53e4627cb1c0e2692e05164392d85831aea467b6",
+  "baselineVersion": "0.2.38",
+  "baselineCheckout": "b440e91497d0b96485ee45421fbf57cf63df83e9",
+  "releaseChanges": "Include the root bounds and arc creation review, signed-bound regression, and the 0.2.38 solver implementation.",
+  "verification": {
+    "checkoutCompletedAt": "2026-11-30T12:02:18.993Z",
+    "packageExtractionCompletedAt": "2026-11-30T12:02:18.412Z",
+    "publicArchiveCompletedAt": "2026-11-30T12:04:58.940Z",
+    "modes": [
+      "debug",
+      "release"
+    ],
+    "unitTestsPerMode": 51,
+    "stnOracleCasesPerMode": 4096,
+    "signedClosureBoundsPerMode": 256,
+    "planningOracleCasesPerMode": 1794,
+    "planningBudgetBoundaryModelsPerMode": 2,
+    "baselineComparedForExistingSuites": true,
+    "byteIdenticalPlanningWorkloads": 9,
+    "generatedInterfaces": "unchanged",
+    "releaseCliMatchesReviewedBuildAfterVersionSubstitution": true,
+    "powerShellSmoke": "passed in checkout, extraction and public archive"
+  },
+  "ci": {
+    "run": 46414512671,
+    "ubuntu": {
+      "job": 141833661168,
+      "conclusion": "success"
+    },
+    "windows": {
+      "job": 141833661605,
+      "conclusion": "success"
+    }
+  },
+  "packageFiles": 161,
+  "sha256": "c2009f897ffade7128b4633a563b4978a7fa89bc575aa09c47a5f25c793b1c3c",
+  "preflight": "202 Accepted",
+  "publication": "200 OK",
+  "registryCreatedAt": "2026-11-30T12:02:57.047702+00:00",
+  "publicVersionPageStatus": 200,
+  "publicArchiveDownloadStatus": 200,
+  "consumer": {
+    "checkedAt": "2026-11-30T12:03:47.7280495+00:00",
+    "freshCache": true,
+    "credentials": false,
+    "workspaceDependency": false,
+    "modes": [
+      "debug",
+      "release"
+    ],
+    "executablesPerMode": 8,
+    "executables": [
+      "library",
+      "planning",
+      "release_check",
+      "root_validation",
+      "rule_id_validation",
+      "arc_storage",
+      "endpoint_reuse",
+      "bound_limits"
+    ],
+    "checks": [
+      "numeric tight bounds and checked conflict",
+      "resource planning backtracking, impossible case and budget recovery",
+      "public version and root-budget batch recovery",
+      "edited endpoints, duplicate names and root validation order",
+      "edited rule ID format, duplicates, precedence and exact budget recovery",
+      "mixed arcs near the allocation threshold and verified exact-budget conflict",
+      "renamed timepoints, missing self endpoints and exact-budget reuse",
+      "signed limit validation, reversed intervals and exact conflict budget"
+    ],
+    "registryArchiveMatches": true,
+    "installedFilesMatch": true
+  }
+}

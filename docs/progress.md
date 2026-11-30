@@ -10,6 +10,7 @@ Both trials were compared with the 0.2.38 release, including a six-pair
 confirmation after variation in the initial same-binary control.
 The source adds a regression for signed bound limits and exact budgets.
 [Measurements](planning-root-bounds-review.json)
+[Release receipts](publication-0.2.39.json)
 
 ## Planning root endpoint lookups — 2026-11-30
 

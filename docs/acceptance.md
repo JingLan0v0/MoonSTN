@@ -1,6 +1,22 @@
 # Acceptance evidence — updated 2026-11-29
 
-Project MoonSTN / JingLan0v0/stn, published 0.2.36.
+Project MoonSTN / JingLan0v0/stn, published 0.2.37.
+
+## Mooncakes 0.2.37 publication — 2026-11-29
+
+Preallocate the root arc array at 128 rules and above. Fill arcs in input order and trim the unused tail.
+Source f22996bd6b1dbce755f497d55e43e42f4847cbb2 passed Windows and Ubuntu
+[CI run 46272799202](https://github.com/JingLan0v0/MoonSTN/actions/runs/46272799202).
+The checkout, clean extraction and public archive passed 49 unit tests,
+4,096 numeric networks and 1,794 planning cases per build mode.
+PowerShell smoke passed and generated interfaces matched 0.2.36.
+
+Preflight returned 202 and publication returned 200. The registry recorded
+2026-11-29 22:28:01 Asia/Shanghai. The checked and public ZIP share SHA-256
+b970057dbc04a13a0269394ca21e4590112edd78d7fa471b2842813cf1eb1f12.
+An empty-cache installation matched all 157 files and passed
+six checks per mode.
+[Release receipts](publication-0.2.37.json)
 
 ## Planning root arc storage — 2026-11-29
 

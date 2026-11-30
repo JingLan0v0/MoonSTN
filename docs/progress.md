@@ -9,6 +9,7 @@ The standard 224-arc root reached five nonempty backing stores on the pinned Nod
 We compared explicit capacity, exact arc counts, and a size threshold.
 The selected trial preallocates at 128 rules and above.
 [Measurements](optimization-0.2.37.json)
+[Release receipts](publication-0.2.37.json)
 
 ## Planning root rule ID validation — 2026-11-29
 

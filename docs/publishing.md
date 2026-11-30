@@ -1,4 +1,4 @@
-# Publishing — 0.2.36 published 2026-11-29
+# Publishing — 0.2.37 published 2026-11-29
 
 The owner authorized Mooncakes publication on 2026-11-11. Require actual registry
 and fresh-consumer receipts; do not overwrite an existing version.
@@ -198,3 +198,7 @@ all 153 files and passed the numeric, planning, batch and edited-root checks in 
 Version 0.2.36 returned `200 OK` on 2026-11-29. The fresh registry installation matched
 all 155 files and passed five public API checks in debug and release.
 [Receipts](publication-0.2.36.json)
+
+Version 0.2.37 returned `200 OK` on 2026-11-29. The fresh registry installation matched
+all 157 files and passed six public API checks in debug and release.
+[Receipts](publication-0.2.37.json)

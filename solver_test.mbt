@@ -575,3 +575,63 @@ test "root compiler preserves mixed-bound arc order and the exact cycle budget" 
     assert_true(@stn.verify_conflict(net, cycle))
   }
 }
+
+///|
+test "root bound validation accepts both limits and preserves error order" {
+  let names = ["a", "b"]
+  let rule = edge("rule", "a", "b", None, None)
+  let left = @stn.network(names, [{ ..rule, lower: Some(-1000000), }])
+  let right = @stn.network(names, [{ ..rule, upper: Some(1000000), }])
+  assert_eq(left.edges.map(e => e.bound), [1000000L])
+  assert_eq(right.edges.map(e => e.bound), [1000000L])
+  for
+    (bad_rule, message) in [
+      (rule, "constraint must have a lower or upper bound"),
+      (
+        { ..rule, lower: Some(-1000001), },
+        "bounds must be integers in -1000000..1000000",
+      ),
+      (
+        { ..rule, upper: Some(1000001), },
+        "bounds must be integers in -1000000..1000000",
+      ),
+      (
+        { ..rule, upper: Some(-2147483647 - 1), },
+        "bounds must be integers in -1000000..1000000",
+      ),
+      (
+        { ..rule, lower: Some(2147483647), },
+        "bounds must be integers in -1000000..1000000",
+      ),
+      (
+        { ..rule, from: "missing", upper: Some(1000001), },
+        "unknown timepoint: missing",
+      ),
+    ] {
+    let error = try {
+      @stn.network(names, [bad_rule]) |> ignore
+      None
+    } catch {
+      @stn.StnError(code, message) => Some((code, message))
+    }
+    assert_eq(error, Some(("invalid_input", message)))
+  }
+  let reversed = @stn.network(names, [
+    { ..rule, lower: Some(1000000), upper: Some(-1000000), },
+  ])
+  assert_eq(reversed.edges.map(e => (e.side, e.bound)), [
+    ("upper", -1000000L),
+    ("lower", -1000000L),
+  ])
+  let short = try {
+    @stn.solve(reversed, max_steps=7) |> ignore
+    None
+  } catch {
+    @stn.StnError(code, _) => Some(code)
+  }
+  assert_eq(short, Some("limit_exceeded"))
+  guard @stn.solve(reversed, max_steps=8) is @stn.Inconsistent(cycle) else {
+    fail("expected a conflict at the exact budget")
+  }
+  assert_true(@stn.verify_conflict(reversed, cycle))
+}

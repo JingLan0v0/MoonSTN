@@ -2,6 +2,65 @@
 
 Project MoonSTN / JingLan0v0/stn, published 0.2.38.
 
+## Planning root bounds and arc creation — 2026-11-30
+
+The 0.2.38 release JS was instrumented over 6,000 planning calls per
+workload. The counts describe operations in the generated JS. A JIT can
+combine property reads. Phase estimates subtract a timer-only control.
+Small negative estimates show the resolution of this measurement.
+
+| Workload | Rules | Bound reads | Arcs | Presence ms | Range ms | Create ms | Store ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| maintenance | 36,000 | 192,000 | 48,000 | 0.22 | 0.31 | 0.29 | 0.51 |
+| independent | 432,000 | 2,304,000 | 576,000 | -0.57 | 0.56 | 2.34 | 2.15 |
+| max-root | 816,000 | 4,224,000 | 1,344,000 | -0.03 | 0.53 | 5.22 | 1.89 |
+| mixed-bounds | 816,000 | 4,224,000 | 1,152,000 | 1.52 | 1.36 | 8.17 | 1.63 |
+| max-model | 816,000 | 4,224,000 | 1,344,000 | 0.95 | 0.90 | 5.02 | 1.85 |
+| prefix-root | 2,736,000 | 13,824,000 | 3,264,000 | 2.59 | 1.03 | 15.33 | 5.15 |
+| zero-origin | 144,000 | 720,000 | 144,000 | 0.08 | -0.07 | 1.35 | 0.80 |
+
+Both trials reduce the generated source from six bound-read sites to two.
+The first trial reads each optional bound once. The second also compares
+the unsigned distance from −1,000,000 to 2,000,000. Both emit upper
+arcs before lower arcs and keep reversed intervals as valid inputs.
+
+| Paired workload | Bound locals | Unsigned range | Same binary |
+| --- | ---: | ---: | ---: |
+| Maintenance library | −0.9%, −0.8% | +2.1%, +4.4% | +6.7% |
+| Independent library | +0.1%, −5.5% | +0.8%, −0.5% | −3.4% |
+| Maximum root-only library | −3.4%, +1.4% | +1.3%, −3.9% | −2.2% |
+| Mixed-bound library | −0.6%, +2.6% | −6.2%, −1.2% | +2.6% |
+| Maximum contended library | −0.8%, −0.9% | +2.1%, −0.3% | −0.8% |
+| Edited root library | −1.2%, +1.6% | −0.6%, −1.6% | +38.7% |
+| Only lower bounds library | −0.6%, +3.9% | +4.4%, +3.2% | +0.1% |
+| Tight-window library | −1.6%, −0.5% | +2.2%, −0.2% | −1.4% |
+| Maximum root-only CLI | +0.4%, +0.3% | −0.5%, −7.2% | +0.7% |
+| Mixed-bound CLI | +1.8%, −0.6% | −1.8%, +0.9% | +1.3% |
+| Exact-budget CLI | −12.6%, +5.1% | −1.9%, +3.8% | +2.0% |
+
+The two values use opposite initial process orders. Negative values mean
+lower latency. The initial edited-root same-binary comparison moved by
+38.7%. The follow-up rotated comparisons across six process pairs per
+comparison and took the median of the paired percentage changes.
+
+| Follow-up library workload | Same binary | Bound locals | Unsigned range |
+| --- | ---: | ---: | ---: |
+| maintenance | +1.7% | +0.6% | +2.0% |
+| independent | −2.6% | −1.1% | +0.5% |
+| max-root | −3.7% | −2.5% | −2.5% |
+| mixed-bounds | −2.4% | +0.7% | −4.6% |
+| prefix-root | +0.7% | +0.2% | −0.6% |
+
+The normalized root-budget CLI was 7.5% to 14.4% faster in the first
+matrix. The separate 11-pair follow-up was effectively flat in one order
+and 1.4% slower in the other. The same-binary control was 1.8% slower.
+
+Keep the 0.2.38 compiler. The candidate results varied by workload and
+order. Nine planning CLI workloads matched byte for byte. The three
+builds passed the focused signed-bound and exact-budget regression in
+debug and release. The regression is included in the source checkout.
+[Raw measurements](planning-root-bounds-review.json)
+
 ## Mooncakes 0.2.38 publication — 2026-11-30
 
 Reuse the previous source index and the resolved source index for self rules.

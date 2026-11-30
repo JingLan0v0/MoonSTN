@@ -1,7 +1,15 @@
 # Continue MoonSTN optimization
 
 The [optimization roadmap](optimization-roadmap.md) records the next measurement
-and its acceptance criteria. Next, separate root bound validation from edge creation.
+and its acceptance criteria. Next, measure the initial resource-order ID scan.
+
+## Planning root bounds and arc creation — 2026-11-30
+
+We measured bound reads, range checks, arc creation and arc storage.
+Both trials were compared with the 0.2.38 release, including a six-pair
+confirmation after variation in the initial same-binary control.
+The source adds a regression for signed bound limits and exact budgets.
+[Measurements](planning-root-bounds-review.json)
 
 ## Planning root endpoint lookups — 2026-11-30
 

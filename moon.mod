@@ -1,6 +1,6 @@
 name = "JingLan0v0/stn"
 
-version = "0.2.38"
+version = "0.2.39"
 
 repository = "https://github.com/JingLan0v0/MoonSTN"
 

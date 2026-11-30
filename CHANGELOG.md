@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.39 — 2026-11-30
+
+- Include the root bound and arc creation performance review.
+- Cover signed limits, missing bounds, input-order diagnostics, reversed intervals, and exact conflict budgets.
+- Carry forward the 0.2.38 solver implementation.
+
 ## 0.2.38 — 2026-11-30
 
 - Reuse the previous source and resolved self-loop endpoint indices.

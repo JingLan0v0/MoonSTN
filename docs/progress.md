@@ -1,7 +1,13 @@
 # Continue MoonSTN optimization
 
 The [optimization roadmap](optimization-roadmap.md) records the next measurement
-and its acceptance criteria. Next, measure repeated endpoint lookups during root compilation.
+and its acceptance criteria. Next, separate root bound validation from edge creation.
+
+## Planning root endpoint lookups — 2026-11-30
+
+More than half of the maximum standard workload repeats the previous source.
+Reuse the previous source and resolved self-loop endpoint indices.
+[Measurements](optimization-0.2.38.json)
 
 ## Planning root arc storage — 2026-11-29
 

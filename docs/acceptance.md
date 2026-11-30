@@ -2,6 +2,61 @@
 
 Project MoonSTN / JingLan0v0/stn, published 0.2.37.
 
+## Planning root endpoint lookups — 2026-11-30
+
+The baseline looks up the source and target of every valid rule.
+The release JS probe counts matches over 6,000 calls per workload.
+Lookup times subtract timer-only controls and are approximate.
+
+| Workload | Rules | Repeated source | Origin as source | Self rule | Source ms | Target ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| maintenance | 36,000 | 12,000 | 24,000 | 0 | 1.4 | 1.0 |
+| independent | 432,000 | 144,000 | 288,000 | 0 | 7.0 | 9.5 |
+| moved-pair | 432,000 | 144,000 | 288,000 | 0 | 8.7 | 12.3 |
+| max-root | 816,000 | 510,000 | 288,000 | 0 | 14.9 | 21.9 |
+| mixed-bounds | 816,000 | 510,000 | 288,000 | 0 | 16.9 | 21.5 |
+| max-model | 816,000 | 510,000 | 288,000 | 0 | 17.3 | 25.0 |
+| prefix-root | 2,736,000 | 2,424,000 | 2,208,000 | 1,920,000 | 37.2 | 45.5 |
+| zero-origin | 144,000 | 0 | 0 | 0 | 4.1 | 4.0 |
+
+The previous-source trial starts at the first validated name and updates
+the cached source after a successful lookup. The first-name trial only
+reuses index zero when the source equals that name. Both use the resolved
+source index directly for a self rule. A missing source still fails first.
+
+| Paired workload | Previous source | First name | Same binary |
+| --- | ---: | ---: | ---: |
+| Maintenance library | −0.2%, +3.1% | −12.0%, +0.6% | +4.2% |
+| Independent library | +2.3%, −6.9% | +19.8%, −12.4% | −2.4% |
+| Moved-name library | −6.9%, −3.3% | −8.6%, −6.5% | −1.3% |
+| Maximum root-only library | −6.8%, −2.9% | −2.0%, −2.1% | −4.6% |
+| Mixed-bound library | −7.9%, −6.4% | −3.5%, −2.1% | −2.5% |
+| Maximum contended library | −1.3%, −0.2% | +1.6%, −1.3% | −0.7% |
+| Edited root, 320 appended rules | −16.7%, −13.6% | −20.0%, −12.2% | −2.7% |
+| Edited root, no repeated endpoints | −3.8%, −5.2% | +2.1%, +8.0% | +3.1% |
+| Tight-window library | +0.4%, +1.9% | +0.8%, +1.8% | +1.5% |
+| Maximum root-only CLI | +1.1%, −8.2% | −2.6%, −4.2% | −0.1% |
+| Mixed-bound CLI | +2.5%, +9.2% | −4.0%, +8.6% | +0.6% |
+| Exact-budget CLI | −3.0%, −5.6% | −1.3%, +0.5% | −14.4% |
+
+The two candidate values use opposite initial process orders.
+Negative latency changes mean faster execution. Reuse the previous source and resolved self-loop endpoint indices.
+
+The first mixed-bound command-line pass returned higher latency for the
+selected candidate. A separate 11-pair check measured the full process
+again, with the same-binary control and both initial orders.
+
+| Follow-up CLI workload | Same binary | Baseline first | Candidate first |
+| --- | ---: | ---: | ---: |
+| max-root | −0.1% | −0.5% | +0.7% |
+| mixed-bounds | +0.4% | −0.4% | −0.8% |
+
+The nine planning CLI workloads matched byte for byte. Six numeric CLI
+workloads and their extra low-budget comparisons also matched.
+The new regression covers a renamed first point, an unknown self endpoint,
+source and target diagnostic order, and model reuse at the exact budget.
+[Raw measurements](optimization-0.2.38.json)
+
 ## Mooncakes 0.2.37 publication — 2026-11-29
 
 Preallocate the root arc array at 128 rules and above. Fill arcs in input order and trim the unused tail.

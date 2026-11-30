@@ -921,3 +921,48 @@ test "planning revalidates edited rule IDs in input order" {
   }
   assert_eq((restored, restored_stats), (expected, stats))
 }
+
+///|
+test "root endpoint lookup uses current names and checks unknown self endpoints" {
+  let p = @stn.planning_problem([task("edited", 1, 4, None)], [])
+  p.names[0] = "epoch"
+  for i, c in p.rules {
+    if c.from == "origin" {
+      p.rules[i] = { ..c, from: "epoch", }
+    }
+  }
+  let self_rule : @stn.Constraint = {
+    id: "root-loop",
+    from: "epoch",
+    to: "epoch",
+    lower: None,
+    upper: Some(0),
+  }
+  p.rules.push(self_rule)
+  let last = p.rules.length() - 1
+  guard @stn.plan(p) is @stn.Planned(expected, stats) else {
+    fail("expected a plan with the renamed root")
+  }
+  for
+    (from, to, name) in [
+      ("missing", "missing", "missing"),
+      ("earlier", "later", "earlier"),
+      ("epoch", "missing", "missing"),
+    ] {
+    p.rules[last] = { ..self_rule, from, to, lower: None, upper: None, }
+    let actual = try {
+      @stn.plan(p, max_work=1) |> ignore
+      None
+    } catch {
+      @stn.StnError(code, message) => Some((code, message))
+    }
+    assert_eq(actual, Some(("invalid_input", "unknown timepoint: " + name)))
+  }
+  p.rules[last] = self_rule
+  guard @stn.plan(p, max_work=stats.charged_work)
+    is @stn.Planned(restored, final_stats) else {
+    fail("expected a plan at the original budget after restoring the rule")
+  }
+  assert_eq((restored, final_stats), (expected, stats))
+  assert_true(@stn.verify_plan(p, restored))
+}

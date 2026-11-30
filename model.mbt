@@ -168,14 +168,31 @@ fn[E] compile_edges(
     []
   }
   let mut written = 0
+  // The first timepoint is already validated and has index zero.
+  let mut previous_source = names[0]
+  let mut previous_index = 0
   for c in constraints {
     if ids is Some(seen) && (!valid_name(c.id) || !seen.add_and_check(c.id)) {
       raise StnError("invalid_input", "invalid or duplicate constraint id")
     }
-    guard index.get(c.from) is Some(from) else {
-      raise unknown_timepoint(c.from)
+    let from = if c.from == previous_source {
+      previous_index
+    } else {
+      guard index.get(c.from) is Some(source) else {
+        raise unknown_timepoint(c.from)
+      }
+      previous_source = c.from
+      previous_index = source
+      source
     }
-    guard index.get(c.to) is Some(to) else { raise unknown_timepoint(c.to) }
+    let to = if c.to == c.from {
+      from
+    } else {
+      guard index.get(c.to) is Some(target) else {
+        raise unknown_timepoint(c.to)
+      }
+      target
+    }
     if c.lower is None && c.upper is None {
       raise StnError(
         "invalid_input", "constraint must have a lower or upper bound",
@@ -246,7 +263,7 @@ fn Solution::bounds_at(
 
 ///|
 pub fn version() -> String {
-  "0.2.37"
+  "0.2.38"
 }
 
 ///|

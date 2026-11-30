@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.38 — 2026-11-30
+
+- Reuse the previous source and resolved self-loop endpoint indices.
+- Exercise renamed timepoints, unknown self endpoints and exact-budget reuse.
+
 ## 0.2.37 — 2026-11-29
 
 - Preallocate the shared root arc array at 128 rules and above.
